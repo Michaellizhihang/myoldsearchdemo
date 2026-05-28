@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            color: #000;
+            background: #fff;
+        }
+        a { color: #0000EE; text-decoration: underline; }
+        a:visited { color: #551A8B; }
+        a:hover { color: #0000EE; }
+
+        /* ===== 首页 ===== */
+        .home-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding-bottom: 100px;
+            position: relative;
+        }
+
+        .home-topbar {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 13px;
+        }
+        .home-topbar a { color: #333; text-decoration: none; }
+        .home-topbar a:hover { text-decoration: underline; }
+
+        .signin-btn {
+            background: linear-gradient(to bottom, #4387fd, #4683ea);
+            border: 1px solid #4285f4;
+            color: #fff !important;
+            padding: 6px 14px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 2px;
+            text-decoration: none !important;
+        }
+        .signin-btn:hover {
+            background: linear-gradient(to bottom, #357ae8, #357ae8);
+            text-decoration: none !important;
+        }
+
+        .user-info {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #333;
+        }
+        .user-info .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4387fd, #34a853);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            border: 2px solid #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .user-info .user-name { font-weight: bold; color: #333; }
+        .user-info .signout-link {
+            color: #666;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .user-info .signout-link:hover {
+            text-decoration: underline;
+            color: #0000EE;
+        }
+
+        .home-logo {
+            font-size: 80px;
+            font-weight: bold;
+            letter-spacing: -2px;
+            margin-bottom: 20px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+        .home-logo .g1 { color: #3266CC; }
+        .home-logo .o1 { color: #DC3912; }
+        .home-logo .o2 { color: #FF9900; }
+        .home-logo .g2 { color: #3266CC; }
+        .home-logo .l  { color: #109618; }
+        .home-logo .e  { color: #DC3912; }
+
+        .home-search-box {
+            width: 400px;
+            padding: 4px 8px;
+            border: 1px solid #d9d9d9;
+            border-top: 1px solid #c0c0c0;
+            font-size: 16px;
+            outline: none;
+        }
+        .home-search-box:focus { border-color: #4D90FE; }
+
+        .home-buttons { margin-top: 15px; }
+        .home-buttons button {
+            background: linear-gradient(to bottom, #f5f5f5, #f1f1f1);
+            border: 1px solid #dcdcdc;
+            border-radius: 2px;
+            color: #444;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 8px 16px;
+            margin: 0 4px;
+            cursor: pointer;
+        }
+        .home-buttons button:hover {
+            border-color: #c6c6c6;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+        }
+
+        .home-footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            text-align: center;
+            padding: 15px;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #ebebeb;
+            background: #f2f2f2;
+        }
+        .home-footer a { color: #666; text-decoration: none; margin: 0 10px; }
+        .home-footer a:hover { text-decoration: underline; }
+
+        /* ===== 登录弹窗 ===== */
+        .login-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-box {
+            background: #fff;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            width: 380px;
+            padding: 0;
+            border-radius: 2px;
+        }
+        .login-header {
+            background: #f5f5f5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .login-header h3 { font-size: 16px; font-weight: normal; color: #333; }
+        .login-header .close-btn {
+            font-size: 18px;
+            color: #999;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .login-header .close-btn:hover { color: #333; }
+
+        .login-body { padding: 25px 20px; }
+        .login-logo {
+            text-align: center;
+            font-size: 36px;
+            font-weight: bold;
+            font-family: 'Times New Roman', Times, serif;
+            margin-bottom: 20px;
+        }
+        .login-logo .g1 { color: #3266CC; }
+        .login-logo .o1 { color: #DC3912; }
+        .login-logo .o2 { color: #FF9900; }
+        .login-logo .g2 { color: #3266CC; }
+        .login-logo .l  { color: #109618; }
+        .login-logo .e  { color: #DC3912; }
+
+        .login-form-group { margin-bottom: 15px; }
+        .login-form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .login-form-group input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #d9d9d9;
+            border-top: 1px solid #c0c0c0;
+            font-size: 14px;
+            outline: none;
+        }
+        .login-form-group input:focus { border-color: #4D90FE; }
+        .login-hint {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+        .login-hint a { color: #1155CC; }
+        .login-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .login-actions .cancel-btn {
+            background: #f5f5f5;
+            border: 1px solid #dcdcdc;
+            color: #333;
+            padding: 8px 16px;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+        .login-actions .cancel-btn:hover {
+            border-color: #c6c6c6;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+        }
+        .login-actions .submit-btn {
+            background: linear-gradient(to bottom, #4387fd, #4683ea);
+            border: 1px solid #3079ed;
+            color: #fff;
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+        .login-actions .submit-btn:hover {
+            background: linear-gradient(to bottom, #357ae8, #357ae8);
+        }
+
+        .login-success {
+            display: none;
+            text-align: center;
+            padding: 30px 20px;
+        }
+        .login-success .success-icon {
+            font-size: 48px;
+            color: #34a853;
+            margin-bottom: 15px;
+        }
+        .login-success h3 { font-size: 18px; color: #333; margin-bottom: 10px; }
+        .login-success p { font-size: 13px; color: #666; margin-bottom: 20px; }
+        .login-success .ok-btn {
+            background: linear-gradient(to bottom, #4387fd, #4683ea);
+            border: 1px solid #3079ed;
+            color: #fff;
+            padding: 8px 30px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+
+        /* ===== 搜索结果页 ===== */
+        .results-page { display: none; min-height: 100vh; }
+        .results-header {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #ebebeb;
+            background: #f1f1f1;
+        }
+        .results-header .mini-logo {
+            font-size: 24px;
+            font-weight: bold;
+            font-family: 'Times New Roman', Times, serif;
+            margin-right: 20px;
+            cursor: pointer;
+        }
+        .results-header .mini-logo .g1 { color: #3266CC; }
+        .results-header .mini-logo .o1 { color: #DC3912; }
+        .results-header .mini-logo .o2 { color: #FF9900; }
+        .results-header .mini-logo .g2 { color: #3266CC; }
+        .results-header .mini-logo .l  { color: #109618; }
+        .results-header .mini-logo .e  { color: #DC3912; }
+
+        .results-header .search-form {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            max-width: 600px;
+        }
+        .results-header .search-input {
+            flex: 1;
+            padding: 5px 8px;
+            border: 1px solid #d9d9d9;
+            border-top: 1px solid #c0c0c0;
+            font-size: 14px;
+            outline: none;
+        }
+        .results-header .search-input:focus { border-color: #4D90FE; }
+        .results-header .search-btn {
+            background: linear-gradient(to bottom, #4d90fe, #4787ed);
+            border: 1px solid #3079ed;
+            color: white;
+            padding: 5px 15px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+        .results-header .search-btn:hover {
+            background: linear-gradient(to bottom, #357ae8, #357ae8);
+        }
+        .results-header .header-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .results-stats {
+            padding: 10px 20px;
+            color: #666;
+            font-size: 13px;
+            border-bottom: 1px solid #ebebeb;
+        }
+        .results-container {
+            padding: 15px 20px;
+            max-width: 650px;
+        }
+        .result-item { margin-bottom: 20px; line-height: 1.4; }
+        .result-title {
+            font-size: 16px;
+            color: #0000EE;
+            text-decoration: underline;
+            cursor: pointer;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .result-title:visited { color: #551A8B; }
+        .result-title:hover { color: #0000EE; }
+        .result-url {
+            font-size: 13px;
+            color: #006621;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .result-snippet {
+            font-size: 13px;
+            color: #545454;
+            line-height: 1.4;
+        }
+        .result-snippet b { color: #000; font-weight: bold; }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            font-size: 13px;
+        }
+        .pagination a {
+            color: #0000EE;
+            text-decoration: none;
+            padding: 5px 8px;
+            margin: 0 2px;
+        }
+        .pagination a:hover { text-decoration: underline; }
+        .pagination a.active {
+            color: #000;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: default;
+        }
+        .pagination .prev-next { font-weight: bold; }
+
+        .loading { text-align: center; padding: 50px; color: #666; }
+        .loading-text { font-size: 14px; margin-top: 10px; }
+
+        .error-box {
+            background: #FFEBEE;
+            border: 1px solid #EF9A9A;
+            color: #C62828;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+        .error-box h3 { margin-bottom: 8px; font-size: 14px; }
+        .error-box pre {
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #ddd;
+            overflow-x: auto;
+            font-size: 11px;
+            margin-top: 10px;
+        }
+
+        .no-results {
+            padding: 30px 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        .no-results h3 { color: #000; font-size: 16px; margin-bottom: 10px; }
+
+        .results-footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #ebebeb;
+            margin-top: 30px;
+        }
+        .results-footer a { color: #666; text-decoration: none; margin: 0 8px; }
+
+        @media (max-width: 768px) {
+            .home-search-box { width: 90%; }
+            .results-header { flex-wrap: wrap; }
+            .results-header .search-form {
+                max-width: 100%;
+                margin-top: 10px;
+                width: 100%;
+            }
+            .results-container { max-width: 100%; }
+            .login-box { width: 90%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 首页 ===== -->
+    <div class="home-page" id="homePage">
+        <div class="home-topbar" id="homeTopbar">
+            <a href="#">Gmail</a>
+            <a href="#">图片</a>
+            <a href="#" class="signin-btn" id="signinBtn" onclick="openLogin()">登录</a>
+            <div class="user-info" id="userInfo">
+                <span class="user-name" id="userName"></span>
+                <div class="user-avatar" id="userAvatar">?</div>
+                <span class="signout-link" onclick="signOut()">退出</span>
+            </div>
+        </div>
+
+        <div class="home-logo">
+            <span class="g1">G</span><span class="o1">o</span><span class="o2">o</span><span class="g2">g</span><span class="l">l</span><span class="e">e</span>
+        </div>
+
+        <input type="text" class="home-search-box" id="homeSearchBox" placeholder="在 Google 上搜索，或者输入一个网址" autocomplete="off">
+
+        <div class="home-buttons">
+            <button onclick="doSearch(1)">Google 搜索</button>
+            <button onclick="doSearch(1, true)">手气不错</button>
+        </div>
+
+        <div class="home-footer">
+            <a href="#">广告计划</a>
+            <a href="#">企业解决方案</a>
+            <a href="#">关于 Google</a>
+            <a href="#">Google.com in English</a>
+        </div>
+    </div>
+
+    <!-- ===== 登录弹窗 ===== -->
+    <div class="login-overlay" id="loginOverlay" onclick="closeLogin(event)">
+        <div class="login-box" onclick="event.stopPropagation()">
+            <div class="login-header">
+                <h3>登录 Google</h3>
+                <span class="close-btn" onclick="closeLogin()">&times;</span>
+            </div>
+
+            <div class="login-body" id="loginFormBody">
+                <div class="login-logo">
+                    <span class="g1">G</span><span class="o1">o</span><span class="o2">o</span><span class="g2">g</span><span class="l">l</span><span class="e">e</span>
+                </div>
+
+                <div class="login-form-group">
+                    <label>API 密钥（Serper.dev）</label>
+                    <input type="password" id="loginApiKey" placeholder="输入您的 API Key" autocomplete="off">
+                    <div class="login-hint">
+                        没有密钥？<a href="https://serper.dev" target="_blank">前往 serper.dev 免费获取</a>（2500次免费查询）
+                    </div>
+                </div>
+
+                <div class="login-form-group">
+                    <label>用户名（可选）</label>
+                    <input type="text" id="loginUsername" placeholder="例如：user@gmail.com" autocomplete="off">
+                    <div class="login-hint">仅用于显示，不验证真实性</div>
+                </div>
+
+                <div class="login-actions">
+                    <button class="cancel-btn" onclick="closeLogin()">取消</button>
+                    <button class="submit-btn" id="loginSubmitBtn" onclick="doLogin()">登录</button>
+                </div>
+            </div>
+
+            <div class="login-success" id="loginSuccess">
+                <div class="success-icon">✓</div>
+                <h3>登录成功</h3>
+                <p id="loginSuccessText">欢迎回来！</p>
+                <button class="ok-btn" onclick="closeLogin()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 搜索结果页 ===== -->
+    <div class="results-page" id="resultsPage">
+        <div class="results-header">
+            <div class="mini-logo" onclick="goHome()">
+                <span class="g1">G</span><span class="o1">o</span><span class="o2">o</span><span class="g2">g</span><span class="l">l</span><span class="e">e</span>
+            </div>
+            <div class="search-form">
+                <input type="text" class="search-input" id="resultsSearchBox" autocomplete="off">
+                <button class="search-btn" onclick="doSearch(1)">搜索</button>
+            </div>
+            <div class="header-right" id="resultsHeaderRight">
+                <a href="#" class="signin-btn" id="resultsSigninBtn" onclick="openLogin()">登录</a>
+                <div class="user-info" id="resultsUserInfo">
+                    <span class="user-name" id="resultsUserName"></span>
+                    <div class="user-avatar" id="resultsUserAvatar">?</div>
+                    <span class="signout-link" onclick="signOut()">退出</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-stats" id="resultsStats"></div>
+        <div class="results-container" id="resultsContainer"></div>
+        <div class="pagination" id="pagination"></div>
+
+        <div class="results-footer">
+            <a href="#">帮助</a>
+            <a href="#">发送反馈</a>
+            <a href="#">隐私权</a>
+            <a href="#">术语</a>
+        </div>
+    </div>
+
+    <script>
+        let currentQuery = '';
+        let currentPage = 1;
+        let totalResults = 0;
+        let apiKey = localStorage.getItem('serper_api_key') || '';
+        let username = localStorage.getItem('serper_username') || '';
+        let resultsPerPage = parseInt(localStorage.getItem('serper_num')) || 10;
+        let isLoggedIn = !!apiKey;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateLoginUI();
+
+            document.getElementById('homeSearchBox').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') doSearch(1);
+            });
+
+            document.getElementById('resultsSearchBox').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') doSearch(1);
+            });
+
+            document.getElementById('loginApiKey').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') doLogin();
+            });
+        });
+
+        function openLogin() {
+            document.getElementById('loginOverlay').style.display = 'flex';
+            document.getElementById('loginFormBody').style.display = 'block';
+            document.getElementById('loginSuccess').style.display = 'none';
+            document.getElementById('loginApiKey').value = apiKey;
+            document.getElementById('loginUsername').value = username;
+            document.getElementById('loginApiKey').focus();
+        }
+
+        function closeLogin(e) {
+            if (e && e.target !== document.getElementById('loginOverlay')) return;
+            document.getElementById('loginOverlay').style.display = 'none';
+        }
+
+        function doLogin() {
+            var key = document.getElementById('loginApiKey').value.trim();
+            var name = document.getElementById('loginUsername').value.trim();
+
+            if (!key) {
+                alert('请输入 API Key');
+                document.getElementById('loginApiKey').focus();
+                return;
+            }
+
+            apiKey = key;
+            username = name || '用户';
+            isLoggedIn = true;
+
+            localStorage.setItem('serper_api_key', apiKey);
+            localStorage.setItem('serper_username', username);
+
+            document.getElementById('loginFormBody').style.display = 'none';
+            document.getElementById('loginSuccess').style.display = 'block';
+            document.getElementById('loginSuccessText').textContent = '欢迎回来，' + username + '！';
+
+            updateLoginUI();
+        }
+
+        function signOut() {
+            if (!confirm('确定要退出登录吗？')) return;
+            apiKey = '';
+            username = '';
+            isLoggedIn = false;
+            localStorage.removeItem('serper_api_key');
+            localStorage.removeItem('serper_username');
+            updateLoginUI();
+        }
+
+        function updateLoginUI() {
+            var homeBtn = document.getElementById('signinBtn');
+            var homeUser = document.getElementById('userInfo');
+            var homeName = document.getElementById('userName');
+            var homeAvatar = document.getElementById('userAvatar');
+
+            var resultsBtn = document.getElementById('resultsSigninBtn');
+            var resultsUser = document.getElementById('resultsUserInfo');
+            var resultsName = document.getElementById('resultsUserName');
+            var resultsAvatar = document.getElementById('resultsUserAvatar');
+
+            if (isLoggedIn && apiKey) {
+                homeBtn.style.display = 'none';
+                homeUser.style.display = 'flex';
+                homeName.textContent = username || '用户';
+                homeAvatar.textContent = (username || 'U').charAt(0).toUpperCase();
+
+                resultsBtn.style.display = 'none';
+                resultsUser.style.display = 'flex';
+                resultsName.textContent = username || '用户';
+                resultsAvatar.textContent = (username || 'U').charAt(0).toUpperCase();
+            } else {
+                homeBtn.style.display = 'inline-block';
+                homeUser.style.display = 'none';
+
+                resultsBtn.style.display = 'inline-block';
+                resultsUser.style.display = 'none';
+            }
+        }
+
+        async function doSearch(page, feelingLucky) {
+            var query;
+            if (document.getElementById('homePage').style.display !== 'none') {
+                query = document.getElementById('homeSearchBox').value.trim();
+            } else {
+                query = document.getElementById('resultsSearchBox').value.trim();
+            }
+
+            if (!query) return;
+
+            if (!isLoggedIn || !apiKey) {
+                alert('请先登录（点击右上角「登录」按钮输入 API Key）');
+                openLogin();
+                return;
+            }
+
+            currentQuery = query;
+            currentPage = page || 1;
+
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('resultsPage').style.display = 'block';
+            document.getElementById('resultsSearchBox').value = query;
+
+            var container = document.getElementById('resultsContainer');
+            var stats = document.getElementById('resultsStats');
+            var pagination = document.getElementById('pagination');
+
+            container.innerHTML = '<div class="loading"><div>正在搜索...</div><div class="loading-text">Google 搜索</div></div>';
+            stats.innerHTML = '';
+            pagination.innerHTML = '';
+            window.scrollTo(0, 0);
+
+            try {
+                var response = await fetch('https://google.serper.dev/search', {
+                    method: 'POST',
+                    headers: {
+                        'X-API-KEY': apiKey,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        q: query,
+                        page: currentPage,
+                        num: resultsPerPage
+                    })
+                });
+
+                if (!response.ok) {
+                    var errorText = await response.text();
+                    throw new Error('HTTP ' + response.status + ': ' + errorText);
+                }
+
+                var data = await response.json();
+
+                if (feelingLucky && data.organic && data.organic.length > 0) {
+                    window.open(data.organic[0].link, '_blank');
+                    return;
+                }
+
+                renderResults(data);
+
+            } catch (error) {
+                var errorHtml = '<div class="error-box">';
+                errorHtml += '<h3>❌ 搜索出错</h3>';
+                errorHtml += '<p><strong>错误信息：</strong>' + escapeHtml(error.message) + '</p>';
+
+                if (error.message.includes('Failed to fetch') || error.message.includes('CORS')) {
+                    errorHtml += '<p style="margin-top:10px;">这通常是因为浏览器的 <strong>CORS 安全策略</strong> 阻止了直接调用 serper.dev API。</p>';
+                    errorHtml += '<p style="margin-top:10px;"><strong>解决方案：</strong></p>';
+                    errorHtml += '<ol style="margin-left:20px; margin-top:5px;">';
+                    errorHtml += '<li>使用本地代理服务器（推荐）</li>';
+                    errorHtml += '<li>或使用浏览器 CORS 插件临时禁用</li>';
+                    errorHtml += '</ol>';
+                }
+
+                errorHtml += '</div>';
+                container.innerHTML = errorHtml;
+                stats.innerHTML = '';
+                pagination.innerHTML = '';
+            }
+        }
+
+        function renderResults(data) {
+            var container = document.getElementById('resultsContainer');
+            var stats = document.getElementById('resultsStats');
+            var pagination = document.getElementById('pagination');
+
+            var organic = data.organic || [];
+            var total = data.searchInformation ? data.searchInformation.totalResults : organic.length;
+            totalResults = total;
+
+            var time = '';
+            if (data.searchInformation && data.searchInformation.searchTime) {
+                time = '（用时 ' + data.searchInformation.searchTime + ' 秒）';
+            }
+
+            if (organic.length === 0) {
+                stats.innerHTML = '';
+                container.innerHTML = '<div class="no-results"><h3>未找到与 "' + escapeHtml(currentQuery) + '" 相关的结果。</h3><p>建议：请检查输入字词有无错误。请尝试其他关键词。请尝试更常用的关键词。</p></div>';
+                pagination.innerHTML = '';
+                return;
+            }
+
+            stats.innerHTML = '约有 ' + total.toLocaleString() + ' 条结果' + time;
+
+            var html = '';
+            organic.forEach(function(item) {
+                html += '<div class="result-item">';
+                html += '<a class="result-title" href="' + escapeHtml(item.link) + '" target="_blank">' + highlightQuery(escapeHtml(item.title), currentQuery) + '</a>';
+                html += '<span class="result-url">' + escapeHtml(item.link) + '</span>';
+                html += '<div class="result-snippet">' + highlightQuery(escapeHtml(item.snippet || ''), currentQuery) + '</div>';
+                html += '</div>';
+            });
+
+            container.innerHTML = html;
+            renderPagination();
+        }
+
+        function renderPagination() {
+            var pagination = document.getElementById('pagination');
+            var totalPages = Math.min(Math.ceil(totalResults / resultsPerPage), 10);
+
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            var html = '';
+            if (currentPage > 1) {
+                html += '<a href="javascript:void(0)" class="prev-next" onclick="doSearch(' + (currentPage - 1) + ')">&lt; 上一页</a>';
+            }
+
+            for (var i = 1; i <= totalPages; i++) {
+                if (i === currentPage) {
+                    html += '<a class="active">' + i + '</a>';
+                } else {
+                    html += '<a href="javascript:void(0)" onclick="doSearch(' + i + ')">' + i + '</a>';
+                }
+            }
+
+            if (currentPage < totalPages) {
+                html += '<a href="javascript:void(0)" class="prev-next" onclick="doSearch(' + (currentPage + 1) + ')">下一页 &gt;</a>';
+            }
+
+            pagination.innerHTML = html;
+        }
+
+        function highlightQuery(text, query) {
+            if (!query || !text) return text;
+            var words = query.split(/\s+/).filter(function(w) { return w.length > 1; });
+            var result = text;
+            words.forEach(function(word) {
+                var regex = new RegExp('(' + escapeRegExp(word) + ')', 'gi');
+                result = result.replace(regex, '<b>$1</b>');
+            });
+            return result;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function goHome() {
+            document.getElementById('homePage').style.display = 'flex';
+            document.getElementById('resultsPage').style.display = 'none';
+            document.getElementById('homeSearchBox').value = currentQuery;
+            document.getElementById('homeSearchBox').focus();
+        }
+    </script>
+</body>
+</html>
